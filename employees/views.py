@@ -2,6 +2,7 @@ from datetime import date, timedelta
 from django.db import models
 from django.db.models import Count, Avg, Max, Min, F
 from django.http import HttpResponse
+from django.shortcuts import render
 from rest_framework import viewsets, decorators, response, status
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from drf_spectacular.utils import extend_schema, OpenApiResponse
@@ -25,6 +26,10 @@ def health_check(_request):
     from django.http import JsonResponse
 
     return JsonResponse({"status": "ok"})
+
+
+def visualization_page(request):
+    return render(request, "visualization.html")
 
 
 @extend_schema(tags=["Departments"])

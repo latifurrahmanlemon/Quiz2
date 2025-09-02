@@ -51,6 +51,10 @@ media/
 *.swo
 *~
 
+# Local scratch dirs
+source/
+&&/
+
 # Node (if used for assets)
 node_modules/
 
@@ -58,4 +62,3 @@ node_modules/
 docker-compose.override.yml
 *.pid
 gunicorn*.log
-

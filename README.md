@@ -62,6 +62,7 @@ SQLite is the default when no Postgres env is configured.
 4) Open the app
 - API docs: `http://127.0.0.1:8000/api/docs/`
 - Admin: `http://127.0.0.1:8000/admin/`
+ - Visualization: `http://127.0.0.1:8000/viz/`
 
 ## 🐘 Local Setup (PostgreSQL)
 1) Provide database settings
@@ -88,6 +89,7 @@ This starts Postgres and the Django app.
 2) Access
 - API docs: `http://localhost:8000/api/docs/`
 - Admin: `http://localhost:8000/admin/`
+ - Visualization: `http://localhost:8000/viz/`
 
 3) Seed data (inside container)
 - `docker-compose exec web python manage.py seed --employees 100 --departments 6`
@@ -117,3 +119,8 @@ This starts Postgres and the Django app.
 - Role-based access: read for everyone; writes require a staff user.
 - Pagination, filtering, throttling configured in `employee_data_analytics/settings.py`.
 - Analytics endpoints return Chart.js-ready JSON.
+
+## 🧪 Running Tests
+- Local: `pytest`
+- With Docker (inside container): `docker-compose exec web pytest`
+- Tests cover health check, CRUD basics, filtering, analytics endpoints, and CSV export.
