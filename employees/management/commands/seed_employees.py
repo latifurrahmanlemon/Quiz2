@@ -17,6 +17,8 @@ class Command(BaseCommand):
         parser.add_argument("--days", type=int, default=15, help="Attendance days per employee (weekdays only) (default: 15)")
         parser.add_argument("--reviews", type=int, default=1, help="Performance reviews per employee (default: 1)")
         parser.add_argument("--salaries", type=int, default=2, help="Salary records per employee (default: 2)")
+        parser.add_argument("--reset", action="store_true", help="Delete existing employees app data before seeding")
+        parser.add_argument("--keep-departments", action="store_true", help="When used with --reset, keep Department records")
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -35,6 +37,17 @@ class Command(BaseCommand):
         days = max(1, options["days"])
         rev_count = max(1, options["reviews"])
         sal_count = max(1, options["salaries"])
+
+        # Optional reset
+        if options["reset"]:
+            self.stdout.write(self.style.WARNING("Reset requested: deleting existing employees app data…"))
+            # Delete child tables first to satisfy FK constraints
+            Attendance.objects.all().delete()
+            PerformanceReview.objects.all().delete()
+            Salary.objects.all().delete()
+            Employee.objects.all().delete()
+            if not options["keep_departments"]:
+                Department.objects.all().delete()
 
         # Departments
         self.stdout.write(self.style.MIGRATE_HEADING("Creating departments…"))
@@ -118,4 +131,3 @@ class Command(BaseCommand):
                 )
 
         self.stdout.write(self.style.SUCCESS("Seeding complete for employees app."))
-

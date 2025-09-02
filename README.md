@@ -1,49 +1,58 @@
-Employee Portal (Django + Postgres)
+Employee Data Analytics (Django + DRF + Postgres)
 
 Overview
-- Normalized Django models for core HR data: employees, departments, attendance, performance reviews, and projects (M2M with roles).
-- PostgreSQL-ready settings via environment variables.
-- Faker-based management command to seed synthetic data for 4–5 employees and related records.
+- Django project: `employee_data_analytics` (using DRF, JWT, filters, Spectacular).
+- Apps:
+  - `employees`: API models (Department, Employee, Attendance, PerformanceReview, Salary) + Faker seeding.
+  - `hr`: additional normalized HR models and simple HTML pages (home + lists) + Faker seeding.
+- PostgreSQL via env (`DATABASE_URL` or `POSTGRES_*`), falls back to SQLite if unset.
 
-Project Structure
-- manage.py
-- config/ (Django project settings, urls, wsgi, asgi)
-- hr/ (app with models, admin, and a seeding command)
+Key URLs
+- Home: `/`
+- Admin: `/admin/`
+- API root (v1): `/api/v1/`
+- API docs (Swagger): `/api/docs/`
+- OpenAPI schema: `/api/schema/`
+- Health: `/health/` | Visualization: `/viz/`
 
-Quick Start
-1) Create and activate a virtualenv
-   - python -m venv .venv
-   - source .venv/bin/activate  (Windows: .venv\\Scripts\\activate)
+Setup
+1) Create venv and install deps
+   - `python3 -m venv .venv`
+   - `source .venv/bin/activate`  (Windows: `.venv\\Scripts\\activate`)
+   - `pip install -r requirements.txt`
 
-2) Install dependencies
-   - pip install -r requirements.txt
+2) Configure environment
+   - Copy `.env.example` to `.env` and edit, OR export variables.
+   - To use SQLite locally, leave `DATABASE_URL` and `POSTGRES_DB` unset.
+   - To use Postgres locally via Docker:
+     - `docker compose up -d db`
+     - `export DATABASE_URL=postgres://postgres:postgres@localhost:5432/employee_data_analytics`
 
-3) Configure environment
-   - Copy .env.example to .env and adjust values, or export environment variables directly.
-   - Required vars for Postgres:
-       - DJANGO_SECRET_KEY
-       - DJANGO_DEBUG ("1" or "0")
-       - DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT
+3) Migrate
+   - `python manage.py makemigrations && python manage.py migrate`
 
-4) Create database and run migrations
-   - createdb employee_portal  (or use your preferred tool)
-   - python manage.py makemigrations
-   - python manage.py migrate
+Create Superuser
+- Using our helper command (sets/updates password):
+  - `python manage.py create_superadmin --username admin --email admin@example.com --password Admin123!`
+- Or standard Django non-interactive way:
+  - `DJANGO_SUPERUSER_USERNAME=admin \
+     DJANGO_SUPERUSER_EMAIL=admin@example.com \
+     DJANGO_SUPERUSER_PASSWORD=Admin123! \
+     python manage.py createsuperuser --noinput`
 
-5) Seed synthetic data
-   - python manage.py seed_data --employees 5 --days 10 --reviews 1
+Seeding Data (Faker)
+- Employees app only:
+  - `python manage.py seed_employees --employees 5 --departments 3 --days 10 --reviews 1 --salaries 2`
+  - Reset before seeding: add `--reset` (keep departments: `--keep-departments`).
+- HR app only:
+  - `python manage.py seed_data --employees 5 --days 10 --reviews 1`
+- Seed both apps together:
+  - `python manage.py seed_all --emp-reset --emp-keep-departments --emp-employees 5 --emp-days 10 --emp-reviews 1 --emp-salaries 2 --hr-employees 5 --hr-days 10 --hr-reviews 1`
 
-6) Run the server
-   - python manage.py runserver
-
-Models Summary
-- Department: name, code, location, budget, head (FK), created_at, updated_at
-- Employee: department (FK), manager (self-FK), first/last name, email, phone, hire_date, salary, date_of_birth
-- Project: name, code, description, start/end dates, status, budget; employees M2M through EmployeeProject
-- EmployeeProject (through): employee, project, role, allocation_percent, assigned_date, release_date
-- Attendance: employee, date, status, check_in, check_out, hours_worked, notes
-- PerformanceReview: employee, reviewer, period, review_date, score, rating, comments, goals
+Run
+- `python manage.py runserver`
+- Visit `http://127.0.0.1:8000/`
 
 Notes
-- Relationships used: ForeignKey (Employee->Department, Employee->Employee manager), ManyToMany via through (Employee<->Project), and FK links for Attendance and PerformanceReview.
-- The seeding command uses Faker to create realistic test data; adjust counts with CLI flags.
+- If you see DB connection errors to a remote Postgres, unset `DATABASE_URL`/`POSTGRES_DB` to prefer SQLite for local dev, or ensure the Postgres server is reachable.
+- The HTML pages are simple list views for quick browsing; the API is the primary interface for programmatic access.
