@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     # Local
     "employees",
+    "hr",
 ]
 
 MIDDLEWARE = [

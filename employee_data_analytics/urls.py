@@ -6,6 +6,8 @@ from employees.views import health_check, visualization_page
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    # Web pages
+    path("", include(("hr.urls", "hr"), namespace="hr")),
     # Versioned API
     path("api/v1/", include(("employees.urls", "employees"), namespace="v1")),
     # Auth (versioned)

@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Performance Reviews - Employee Portal{% endblock %}
+{% block content %}
+<h2>Performance Reviews</h2>
+<div class="table-responsive">
+  <table class="table table-striped table-sm">
+    <thead>
+      <tr>
+        <th>Employee</th><th>Reviewer</th><th>Period</th><th>Review Date</th><th>Score</th><th>Rating</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for r in reviews %}
+      <tr>
+        <td>{{ r.employee.first_name }} {{ r.employee.last_name }}</td>
+        <td>{{ r.reviewer.first_name }} {{ r.reviewer.last_name }}</td>
+        <td>{{ r.period_start }} – {{ r.period_end }}</td>
+        <td>{{ r.review_date }}</td>
+        <td>{{ r.score }}</td>
+        <td>{{ r.get_rating_display }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="text-muted">No reviews found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% include 'hr/pagination.html' %}
+{% endblock %}
+

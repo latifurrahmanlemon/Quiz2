@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Home - Employee Portal{% endblock %}
+{% block content %}
+<div class="p-4 mb-4 bg-light rounded-3">
+  <div class="container-fluid py-2">
+    <h1 class="display-6">Welcome to the Employee Portal</h1>
+    <p class="lead">Browse core HR data from here:</p>
+    <ul>
+      <li><a href="{% url 'hr:employee_list' %}">Employees</a></li>
+      <li><a href="{% url 'hr:department_list' %}">Departments</a></li>
+      <li><a href="{% url 'hr:project_list' %}">Projects</a></li>
+      <li><a href="{% url 'hr:attendance_list' %}">Attendance</a></li>
+      <li><a href="{% url 'hr:review_list' %}">Performance Reviews</a></li>
+      <li><a href="/admin/">Admin</a></li>
+      <li><a href="/api/v1/">API Root (v1)</a></li>
+      <li><a href="/api/docs/">API Docs (Swagger)</a></li>
+      <li><a href="/api/schema/">OpenAPI Schema</a></li>
+      <li><a href="/health/">Health Check</a></li>
+      <li><a href="/viz/">Visualization</a></li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
