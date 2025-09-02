@@ -1,0 +1,61 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+wheelhouse/
+
+# Logs and coverage
+*.log
+.coverage*
+htmlcov/
+.pytest_cache/
+.tox/
+.nox/
+.cache/
+coverage.xml
+
+# Type checker / linters
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.pylint.d/
+
+# Django artifacts
+db.sqlite3
+staticfiles/
+media/
+
+# Environment files (keep example)
+.env
+.env.*
+!.env.example
+
+# Editor / OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Node (if used for assets)
+node_modules/
+
+# Docker
+docker-compose.override.yml
+*.pid
+gunicorn*.log
+

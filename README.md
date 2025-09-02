@@ -37,37 +37,83 @@ It covers **data modeling, API endpoints, authentication, throttling, Swagger do
 
 ## 📂 Project Structure
 
-This repository now includes a functional Django + DRF project scaffold implementing the requirements above.
+This repository includes a functional Django + DRF project scaffold that implements all the requirements above.
 
-Quick start (local):
+## ✅ Prerequisites
+- Python 3.10+
+- pip and virtualenv
+- PostgreSQL 13+ (optional for production-like setup)
+- Docker + Docker Compose (optional)
 
-1) Create and activate a virtualenv, then install deps:
-   - `python -m venv .venv && source .venv/bin/activate`
-   - `pip install -r requirements.txt`
+## ▶️ Local Setup (SQLite quick start)
+SQLite is the default when no Postgres env is configured.
 
-2) Configure database (PostgreSQL recommended):
-   - Copy `.env.example` to `.env` and adjust values, OR set `DATABASE_URL`.
-   - For Docker, use `docker-compose up -d db` to start Postgres quickly.
+1) Create virtualenv and install dependencies
+- `python -m venv .venv && source .venv/bin/activate`
+- `pip install -r requirements.txt`
 
-3) Run migrations and create a superuser:
-   - `python manage.py migrate`
-   - `python manage.py createsuperuser`
+2) Run migrations and create an admin
+- `python manage.py migrate`
+- `python manage.py createsuperuser`
 
-4) (Optional) Seed sample data:
-   - `python manage.py seed --employees 100 --departments 6 --create-superuser`
+3) Start the development server
+- `python manage.py runserver`
 
-5) Start the API server:
-   - `python manage.py runserver`
+4) Open the app
+- API docs: `http://127.0.0.1:8000/api/docs/`
+- Admin: `http://127.0.0.1:8000/admin/`
 
-Key endpoints:
+## 🐘 Local Setup (PostgreSQL)
+1) Provide database settings
+- Copy `.env.example` to `.env` and set `DATABASE_URL`, e.g.
+  - `DATABASE_URL=postgres://postgres:postgres@localhost:5432/employee_data_analytics`
+  - Or set discrete `POSTGRES_*` env vars; see `.env.example` for options.
+
+2) Run migrations and create an admin
+- `python manage.py migrate`
+- `python manage.py createsuperuser`
+
+3) Start the server
+- `python manage.py runserver`
+
+Tip: Start a local Postgres with Docker
+- `docker run --name eda-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=employee_data_analytics -p 5432:5432 -d postgres:15`
+
+## 🐳 Docker Compose
+This starts Postgres and the Django app.
+
+1) Build and run
+- `docker-compose up --build`
+
+2) Access
+- API docs: `http://localhost:8000/api/docs/`
+- Admin: `http://localhost:8000/admin/`
+
+3) Seed data (inside container)
+- `docker-compose exec web python manage.py seed --employees 100 --departments 6`
+
+## 🌱 Seeding Sample Data
+- Install Faker is already in requirements, then run:
+- `python manage.py seed --employees 100 --departments 6`
+- Add `--create-superuser` to create `admin/admin` if missing.
+
+## 🔐 JWT Authentication (Quick Test)
+1) Create a user (or use your superuser)
+2) Obtain token
+- `curl -X POST http://127.0.0.1:8000/api/token/ -H 'Content-Type: application/json' -d '{"username":"<user>","password":"<pass>"}'`
+3) Use the token
+- Add header `Authorization: Bearer <access_token>` to API requests.
+
+## 🔎 Key Endpoints
 - Auth: `POST /api/token/`, `POST /api/token/refresh/` (JWT)
-- Swagger UI: `GET /api/docs/` (schema at `/api/schema/`)
+- Docs: `GET /api/docs/` (OpenAPI schema at `/api/schema/`)
 - Health: `GET /health/`
-- CRUD: `/api/departments/`, `/api/employees/`, `/api/attendance/`, `/api/reviews/`, `/api/salaries/`
-- CSV export: `GET /api/employees/export_csv/`
-- Analytics: `GET /api/employees/analytics_summary/`, `headcount_by_department/`, `salary_distribution/`
+- CRUD: `/api/v1/departments/`, `/api/v1/employees/`, `/api/v1/attendance/`, `/api/v1/reviews/`, `/api/v1/salaries/`
+- Auth: `POST /api/v1/token/`, `POST /api/v1/token/refresh/`
+- CSV: `GET /api/v1/employees/export_csv/`
+- Analytics: `GET /api/v1/employees/analytics_summary/`, `/api/v1/employees/headcount_by_department/`, `/api/v1/employees/salary_distribution/`
 
-Notes:
-- Role-based access: read for everyone; write requires staff user.
-- Pagination, filtering, throttling enabled via DRF settings; see `employee_data_analytics/settings.py`.
-- Chart-ready JSON is returned by analytics endpoints for easy Chart.js integration.
+## ℹ️ Notes
+- Role-based access: read for everyone; writes require a staff user.
+- Pagination, filtering, throttling configured in `employee_data_analytics/settings.py`.
+- Analytics endpoints return Chart.js-ready JSON.

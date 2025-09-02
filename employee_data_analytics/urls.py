@@ -6,19 +6,14 @@ from employees.views import health_check
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    # Auth
-    path("api/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("api/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
-    # Apps
-    path("api/", include("employees.urls")),
+    # Versioned API
+    path("api/v1/", include(("employees.urls", "employees"), namespace="v1")),
+    # Auth (versioned)
+    path("api/v1/token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("api/v1/token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     # Health
     path("health/", health_check, name="health-check"),
-    # Schema + Swagger
+    # Schema + Swagger (global)
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
-    path(
-        "api/docs/",
-        SpectacularSwaggerView.as_view(url_name="schema"),
-        name="swagger-ui",
-    ),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="swagger-ui"),
 ]
-

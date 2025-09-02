@@ -10,14 +10,13 @@ from .views import (
 
 
 router = DefaultRouter()
-router.register(r"departments", DepartmentViewSet)
-router.register(r"employees", EmployeeViewSet)
-router.register(r"attendance", AttendanceViewSet)
-router.register(r"reviews", PerformanceReviewViewSet)
-router.register(r"salaries", SalaryViewSet)
+router.register(r"departments", DepartmentViewSet, basename="departments")
+router.register(r"employees", EmployeeViewSet, basename="employees")
+router.register(r"attendance", AttendanceViewSet, basename="attendance")
+router.register(r"reviews", PerformanceReviewViewSet, basename="reviews")
+router.register(r"salaries", SalaryViewSet, basename="salaries")
 
 
 urlpatterns = [
     path("", include(router.urls)),
 ]
-

@@ -48,3 +48,19 @@ class PerformanceReviewSerializer(serializers.ModelSerializer):
         model = PerformanceReview
         fields = ["id", "employee", "date", "score", "notes"]
 
+
+class DatasetSerializer(serializers.Serializer):
+    label = serializers.CharField()
+    data = serializers.ListField(child=serializers.FloatField())
+
+
+class ChartDataSerializer(serializers.Serializer):
+    labels = serializers.ListField(child=serializers.CharField())
+    datasets = DatasetSerializer(many=True)
+
+
+class AnalyticsSummarySerializer(serializers.Serializer):
+    total_employees = serializers.IntegerField()
+    total_departments = serializers.IntegerField()
+    avg_salary = serializers.FloatField(allow_null=True)
+    attendance_rate_30d = serializers.FloatField()

@@ -4,6 +4,8 @@ from django.db.models import Count, Avg, Max, Min, F
 from django.http import HttpResponse
 from rest_framework import viewsets, decorators, response, status
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from drf_spectacular.utils import extend_schema, OpenApiResponse
+from drf_spectacular.types import OpenApiTypes
 
 from .models import Department, Employee, Attendance, PerformanceReview, Salary
 from .serializers import (
@@ -12,6 +14,8 @@ from .serializers import (
     AttendanceSerializer,
     PerformanceReviewSerializer,
     SalarySerializer,
+    ChartDataSerializer,
+    AnalyticsSummarySerializer,
 )
 from .permissions import IsAdminOrReadOnly
 from .filters import EmployeeFilter
@@ -23,12 +27,14 @@ def health_check(_request):
     return JsonResponse({"status": "ok"})
 
 
+@extend_schema(tags=["Departments"])
 class DepartmentViewSet(viewsets.ModelViewSet):
     queryset = Department.objects.all().order_by("name")
     serializer_class = DepartmentSerializer
     permission_classes = [IsAdminOrReadOnly]
 
 
+@extend_schema(tags=["Employees"])
 class EmployeeViewSet(viewsets.ModelViewSet):
     queryset = Employee.objects.select_related("department").all()
     serializer_class = EmployeeSerializer
@@ -37,6 +43,12 @@ class EmployeeViewSet(viewsets.ModelViewSet):
     search_fields = ["first_name", "last_name", "email"]
     ordering_fields = ["first_name", "last_name", "hire_date"]
 
+    @extend_schema(
+        operation_id="employees_export_csv",
+        summary="Export employees as CSV",
+        description="Exports the filtered employee list to a downloadable CSV file.",
+        responses={200: OpenApiResponse(response=OpenApiTypes.BINARY, description="CSV file")},
+    )
     @decorators.action(detail=False, methods=["get"], permission_classes=[IsAuthenticatedOrReadOnly])
     def export_csv(self, request):
         qs = self.filter_queryset(self.get_queryset())
@@ -58,6 +70,12 @@ class EmployeeViewSet(viewsets.ModelViewSet):
             resp.write(",".join(r.replace(",", " ") for r in row) + "\n")
         return resp
 
+    @extend_schema(
+        operation_id="employees_analytics_summary",
+        summary="Summary analytics",
+        description="High-level employee statistics including counts, average salary, and attendance rate.",
+        responses={200: AnalyticsSummarySerializer},
+    )
     @decorators.action(detail=False, methods=["get"], permission_classes=[IsAuthenticatedOrReadOnly])
     def analytics_summary(self, request):
         total_employees = Employee.objects.count()
@@ -87,6 +105,12 @@ class EmployeeViewSet(viewsets.ModelViewSet):
             }
         )
 
+    @extend_schema(
+        operation_id="employees_headcount_by_department",
+        summary="Headcount by department",
+        description="Returns chart-ready data showing employee headcount per department.",
+        responses={200: ChartDataSerializer},
+    )
     @decorators.action(detail=False, methods=["get"], permission_classes=[IsAuthenticatedOrReadOnly])
     def headcount_by_department(self, request):
         data = (
@@ -98,6 +122,12 @@ class EmployeeViewSet(viewsets.ModelViewSet):
         values = [d["count"] for d in data]
         return response.Response({"labels": labels, "datasets": [{"label": "Headcount", "data": values}]})
 
+    @extend_schema(
+        operation_id="employees_salary_distribution",
+        summary="Salary distribution",
+        description="Returns chart-ready histogram buckets for latest employee salaries.",
+        responses={200: ChartDataSerializer},
+    )
     @decorators.action(detail=False, methods=["get"], permission_classes=[IsAuthenticatedOrReadOnly])
     def salary_distribution(self, request):
         # Simple distribution by buckets
@@ -118,6 +148,7 @@ class EmployeeViewSet(viewsets.ModelViewSet):
         return response.Response({"labels": labels, "datasets": [{"label": "Salaries", "data": counts}]})
 
 
+@extend_schema(tags=["Attendance"])
 class AttendanceViewSet(viewsets.ModelViewSet):
     queryset = Attendance.objects.select_related("employee").all()
     serializer_class = AttendanceSerializer
@@ -125,6 +156,7 @@ class AttendanceViewSet(viewsets.ModelViewSet):
     filterset_fields = ["employee", "status", "date"]
 
 
+@extend_schema(tags=["Reviews"])
 class PerformanceReviewViewSet(viewsets.ModelViewSet):
     queryset = PerformanceReview.objects.select_related("employee").all()
     serializer_class = PerformanceReviewSerializer
@@ -132,6 +164,7 @@ class PerformanceReviewViewSet(viewsets.ModelViewSet):
     filterset_fields = ["employee", "date"]
 
 
+@extend_schema(tags=["Salaries"])
 class SalaryViewSet(viewsets.ModelViewSet):
     queryset = Salary.objects.select_related("employee").all()
     serializer_class = SalarySerializer
