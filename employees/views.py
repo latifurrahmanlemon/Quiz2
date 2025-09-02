@@ -32,14 +32,14 @@ def visualization_page(request):
     return render(request, "visualization.html")
 
 
-@extend_schema(tags=["Departments"])
+@extend_schema(tags=["Departments"], summary="CRUD departments", description="Create, list, retrieve, update and delete departments.")
 class DepartmentViewSet(viewsets.ModelViewSet):
     queryset = Department.objects.all().order_by("name")
     serializer_class = DepartmentSerializer
     permission_classes = [IsAdminOrReadOnly]
 
 
-@extend_schema(tags=["Employees"])
+@extend_schema(tags=["Employees"], summary="CRUD employees", description="Create, list, retrieve, update and delete employees. Supports filtering, search, and ordering.")
 class EmployeeViewSet(viewsets.ModelViewSet):
     queryset = Employee.objects.select_related("department").all()
     serializer_class = EmployeeSerializer
@@ -153,7 +153,7 @@ class EmployeeViewSet(viewsets.ModelViewSet):
         return response.Response({"labels": labels, "datasets": [{"label": "Salaries", "data": counts}]})
 
 
-@extend_schema(tags=["Attendance"])
+@extend_schema(tags=["Attendance"], summary="CRUD attendance", description="Track employee attendance by date and status. Filterable by employee, status, and date.")
 class AttendanceViewSet(viewsets.ModelViewSet):
     queryset = Attendance.objects.select_related("employee").all()
     serializer_class = AttendanceSerializer
@@ -161,7 +161,7 @@ class AttendanceViewSet(viewsets.ModelViewSet):
     filterset_fields = ["employee", "status", "date"]
 
 
-@extend_schema(tags=["Reviews"])
+@extend_schema(tags=["Reviews"], summary="CRUD performance reviews", description="Manage performance reviews with date and score fields. Filterable by employee and date.")
 class PerformanceReviewViewSet(viewsets.ModelViewSet):
     queryset = PerformanceReview.objects.select_related("employee").all()
     serializer_class = PerformanceReviewSerializer
@@ -169,7 +169,7 @@ class PerformanceReviewViewSet(viewsets.ModelViewSet):
     filterset_fields = ["employee", "date"]
 
 
-@extend_schema(tags=["Salaries"])
+@extend_schema(tags=["Salaries"], summary="CRUD salaries", description="Maintain salary history with effective dates. Filterable by employee and effective_date.")
 class SalaryViewSet(viewsets.ModelViewSet):
     queryset = Salary.objects.select_related("employee").all()
     serializer_class = SalarySerializer
